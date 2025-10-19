@@ -1,22 +1,77 @@
 {% extends 'base.html' %}
 {% block title %}{{ post.title }}{% endblock %}
+
 {% block content %}
- <h1>{{ post.title }} | <span><small>Posted on {{ post.created_at|timesince }} ago.</small></span></h1>
- 
- <span>
-   <a href="{% url 'post_update' post.pk %}">Edit</a> | 
-   <a href="{% url 'post_delete' post.pk %}">Delete</a>
-</span>
- 
- <p>{{ post.body }}</p>
- 
-   <h4>Comments ({{ post.comments.count }})</h4>
-   <ul>
-      {% for comment in post.comments.all %}
-         <li><strong>{{ comment.author }}:</strong> {{ comment.text }} | {{ comment.created_at|timesince}} ago.</li>
-      {% empty %}
-         <li>No comment yet.</li>
+<div class="container mt-4">
+  <h1>{{ post.title }} 
+    <small class="text-muted">— posted {{ post.created_at|timesince }} ago</small>
+  </h1>
+
+  <p class="mt-3">{{ post.body }}</p>
+
+  <p>
+    <a href="{% url 'post_update' post.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+    <a href="{% url 'post_delete' post.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+  </p>
+
+  <hr>
+
+  <h4>Comments ({{ post.comments.count }})</h4>
+  <ul class="list-group mb-4">
+    {% for comment in comments %}
+      <li class="list-group-item">
+        <strong>{{ comment.author }}</strong>: {{ comment.text }}
+        <br><small class="text-muted">{{ comment.created_at|timesince }} ago</small>
+      </li>
+    {% empty %}
+      <li class="list-group-item text-muted">No comments yet.</li>
+    {% endfor %}
+  </ul>
+
+  <h4>Add a Comment</h4>
+  <form method="POST" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <div class="mb-3">
+      <label for="id_author" class="form-label">Name</label>
+      <input 
+        type="text" 
+        name="author" 
+        id="id_author" 
+        value="{{ form.author.value|default:'' }}" 
+        class="form-control {% if form.author.errors %}is-invalid{% endif %}">
+      {% for error in form.author.errors %}
+        <div class="invalid-feedback">{{ error }}</div>
       {% endfor %}
-   </ul>  
- 
+    </div>
+
+    <div class="mb-3">
+      <label for="id_text" class="form-label">Comment</label>
+      <textarea 
+        name="text" 
+        id="id_text" 
+        rows="3" 
+        class="form-control {% if form.text.errors %}is-invalid{% endif %}">{{ form.text.value|default:'' }}</textarea>
+      {% for error in form.text.errors %}
+        <div class="invalid-feedback">{{ error }}</div>
+      {% endfor %}
+    </div>
+
+    <button type="submit" class="btn btn-primary">Submit</button>
+  </form>
+
+  {% if messages %}
+    <div class="mt-3">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
 {% endblock %}
